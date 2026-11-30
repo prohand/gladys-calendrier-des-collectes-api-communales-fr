@@ -1,8 +1,12 @@
 # Calendrier des collectes
 
-Collectes des métropoles françaises absentes du calendrier existant
+Waste collection days of French metropolises missing from the existing collection calendars, in Gladys: **Toulouse Métropole**, **Bordeaux Métropole** and **Nantes Métropole** open data, or your own rules anywhere in France.
 
-_Intégration Calendrier des collectes (API communales FR) pour Gladys Assistant._
+_Jours de collecte des déchets des métropoles de Toulouse, Bordeaux et Nantes pour Gladys Assistant, avec rappels._
+
+- One device: days until the next collection and its date, per stream (household waste, recycling, green waste, glass).
+- Scene triggers (collection tomorrow / today, rule changed, schedule unavailable), scene actions, dashboard widget.
+- Dates computed locally from the weekly rules; the portal is only read every few hours.
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 

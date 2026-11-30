@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="534" viewBox="0 0 800 534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f5132"/>
+      <stop offset="1" stop-color="#14786a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <!-- Soft circles in the background -->
+  <circle cx="690" cy="90" r="150" fill="#ffffff" opacity="0.05"/>
+  <circle cx="90" cy="480" r="120" fill="#ffffff" opacity="0.05"/>
+
+  <!-- Calendar page -->
+  <g transform="translate(96 92)">
+    <rect x="0" y="0" width="230" height="210" rx="22" fill="#ffffff"/>
+    <rect x="0" y="0" width="230" height="58" rx="22" fill="#f2b705"/>
+    <rect x="0" y="36" width="230" height="22" fill="#f2b705"/>
+    <rect x="46" y="-16" width="16" height="40" rx="8" fill="#e8eef0"/>
+    <rect x="168" y="-16" width="16" height="40" rx="8" fill="#e8eef0"/>
+    <!-- Day grid -->
+    <g fill="#d5dde0">
+      <rect x="24" y="80" width="34" height="26" rx="6"/>
+      <rect x="74" y="80" width="34" height="26" rx="6"/>
+      <rect x="124" y="80" width="34" height="26" rx="6"/>
+      <rect x="174" y="80" width="34" height="26" rx="6"/>
+      <rect x="24" y="120" width="34" height="26" rx="6"/>
+      <rect x="124" y="120" width="34" height="26" rx="6"/>
+      <rect x="174" y="120" width="34" height="26" rx="6"/>
+      <rect x="24" y="160" width="34" height="26" rx="6"/>
+      <rect x="74" y="160" width="34" height="26" rx="6"/>
+      <rect x="174" y="160" width="34" height="26" rx="6"/>
+    </g>
+    <!-- Collection days -->
+    <rect x="74" y="120" width="34" height="26" rx="6" fill="#2e9e5b"/>
+    <rect x="124" y="160" width="34" height="26" rx="6" fill="#f2b705"/>
+  </g>
+
+  <!-- Wheelie bin -->
+  <g transform="translate(396 96)">
+    <rect x="10" y="30" width="200" height="22" rx="8" fill="#1f2d33"/>
+    <rect x="80" y="14" width="60" height="20" rx="6" fill="#1f2d33"/>
+    <path d="M24 56 H196 L180 238 H40 Z" fill="#2e9e5b"/>
+    <path d="M24 56 H196 L193 86 H27 Z" fill="#257f49"/>
+    <circle cx="58" cy="244" r="20" fill="#1f2d33"/>
+    <circle cx="58" cy="244" r="8" fill="#e8eef0"/>
+    <circle cx="162" cy="244" r="20" fill="#1f2d33"/>
+    <circle cx="162" cy="244" r="8" fill="#e8eef0"/>
+    <!-- Recycling arrows -->
+    <g fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M110 112 L134 152"/>
+      <path d="M140 172 H88"/>
+      <path d="M78 156 L100 118"/>
+    </g>
+    <g fill="#ffffff">
+      <path d="M140 162 L122 148 L146 140 Z"/>
+      <path d="M80 172 L96 160 L98 184 Z"/>
+      <path d="M100 108 L106 128 L88 122 Z"/>
+    </g>
+    <!-- Reminder bell -->
+    <g transform="translate(196 -6)">
+      <circle cx="30" cy="30" r="34" fill="#f2b705"/>
+      <path d="M16 40 H44 L40 34 V24 A10 10 0 0 0 20 24 V34 Z" fill="#1f2d33"/>
+      <circle cx="30" cy="45" r="5" fill="#1f2d33"/>
+    </g>
+  </g>
+
+  <!-- Name -->
+  <text x="400" y="420" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="54" font-weight="bold" fill="#ffffff">Calendrier des collectes</text>
+  <text x="400" y="470" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="26" fill="#d7f2e3">Toulouse · Bordeaux · Nantes · règles manuelles</text>
+</svg>
