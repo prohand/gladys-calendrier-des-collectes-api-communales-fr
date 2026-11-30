@@ -2,7 +2,7 @@
   "name": "gladys-calendrier-des-collectes-api-communales-fr",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Gladys Assistant integration: waste collection days of the Toulouse, Bordeaux and Nantes metropolises (open data), with reminders.",
   "type": "module",
   "main": "index.js",
   "scripts": {

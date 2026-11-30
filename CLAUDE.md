@@ -31,16 +31,21 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          SDK wiring only: instantiate, createIntegration(), connect()
+src/app.js                        handlers (registered before connect) + the minute tick
+src/collections.js                CollectionService: rules (portal + manual), dates, /data state
+src/schedule.js                   pure date engine: rule parsing, ISO weeks, French holidays
+src/sources/<metropolis>.js       one open-data source per file (Opendatasoft), + geocoder.js
+src/devices/index.js              registry of the device blueprints
+src/devices/collectionSchedule.js the "Waste collections" device (features, states)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/i18n.js                       texts shown by the code, in en/fr/de/es
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing);
+                                  test/helpers.js stubs fetch with fixtures shaped after the real portals
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
