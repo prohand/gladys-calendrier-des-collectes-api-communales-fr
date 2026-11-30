@@ -1,33 +1,71 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { normalizeConfig, DEFAULT_CONFIG, remoteKey } from '../src/config.js';
 
 test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+  const { excludedDates, ...config } = normalizeConfig();
+  assert.deepEqual(config, DEFAULT_CONFIG);
+  assert.deepEqual(excludedDates, []);
 });
 
 test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+  const config = normalizeConfig({
+    address: ' 1 place du Capitole 31000 Toulouse ',
+    source: 'toulouse',
+    street_side: 'second',
+    household_rule: 'Lundi',
+    holidays: 'all',
+    language: 'de',
+  });
+  assert.equal(config.address, '1 place du Capitole 31000 Toulouse');
+  assert.equal(config.source, 'toulouse');
+  assert.equal(config.street_side, 'second');
+  assert.equal(config.household_rule, 'Lundi');
+  assert.equal(config.holidays, 'all');
+  assert.equal(config.language, 'de');
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
+test('normalizeConfig coerces numeric strings coming from a form, within their range', () => {
+  const config = normalizeConfig({ reminder_hour: '20', morning_hour: '30', refresh_hours: '0' });
+  assert.equal(config.reminder_hour, 20);
+  assert.equal(config.morning_hour, 23);
+  assert.equal(config.refresh_hours, 1);
 });
 
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
+test('normalizeConfig falls back to the default for a missing or invalid value', () => {
+  const config = normalizeConfig({
+    reminder_hour: '',
+    source: 'paris',
+    language: 'it',
+    holidays: 1,
+  });
+  assert.equal(config.reminder_hour, DEFAULT_CONFIG.reminder_hour);
+  assert.equal(config.source, 'auto');
+  assert.equal(config.language, 'fr');
+  assert.equal(config.holidays, 'fixed');
 });
 
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('normalizeConfig reads the excluded dates once', () => {
+  const config = normalizeConfig({
+    excluded_dates: '24/12/2026, 2026-12-31 and nonsense 2026-02-30',
+  });
+  assert.deepEqual(config.excludedDates, ['2026-12-24', '2026-12-31']);
+});
+
+test('remoteKey changes with the address, the source or the side, not with the rest', () => {
+  const base = normalizeConfig({ address: '1 rue A', source: 'auto' });
+  assert.equal(
+    remoteKey(base),
+    remoteKey(normalizeConfig({ address: '1 RUE A', reminder_hour: 8 })),
+  );
+  assert.notEqual(remoteKey(base), remoteKey(normalizeConfig({ address: '2 rue A' })));
+  assert.notEqual(
+    remoteKey(base),
+    remoteKey(normalizeConfig({ address: '1 rue A', source: 'nantes' })),
+  );
+  assert.notEqual(
+    remoteKey(base),
+    remoteKey(normalizeConfig({ address: '1 rue A', street_side: 'second' })),
+  );
+  assert.equal(remoteKey(normalizeConfig({ source: 'manual', address: 'x' })), 'manual');
 });

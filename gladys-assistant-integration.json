@@ -3,177 +3,1021 @@
   "type": "device",
   "name": "Calendrier des collectes",
   "description": {
-    "en": "Collectes des métropoles françaises absentes du calendrier existant",
-    "fr": "Intégration Calendrier des collectes (API communales FR) pour Gladys Assistant.",
-    "de": "Calendrier des collectes (API communales FR)-Integration für Gladys Assistant.",
-    "es": "Integración de Calendrier des collectes (API communales FR) para Gladys Assistant."
+    "en": "Waste collection days in Toulouse, Bordeaux and Nantes metropolises, with reminders.",
+    "fr": "Jours de collecte des déchets des métropoles de Toulouse, Bordeaux et Nantes, avec rappels.",
+    "de": "Müllabfuhrtermine der Metropolen Toulouse, Bordeaux und Nantes, mit Erinnerungen.",
+    "es": "Días de recogida de residuos en Toulouse, Burdeos y Nantes, con recordatorios."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-calendrier-des-collectes-api-communales-fr:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-calendrier-des-collectes-api-communales-fr/main/cover.png",
   "categories": ["services"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
+  "countries": ["FR"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your address",
+        "fr": "Votre adresse",
+        "de": "Ihre Adresse",
+        "es": "Su dirección"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The collection days are read from the open data of Toulouse Métropole, Bordeaux Métropole and Nantes Métropole, from your address. No account, no API key. Elsewhere, type your rules below.",
+        "fr": "Les jours de collecte sont lus dans l'open data de Toulouse Métropole, Bordeaux Métropole et Nantes Métropole, à partir de votre adresse. Pas de compte, pas de clé d'API. Ailleurs, saisissez vos règles ci-dessous.",
+        "de": "Die Abholtage werden anhand Ihrer Adresse aus den offenen Daten von Toulouse Métropole, Bordeaux Métropole und Nantes Métropole gelesen. Kein Konto, kein API-Schlüssel. Anderswo geben Sie Ihre Regeln unten ein.",
+        "es": "Los días de recogida se leen en los datos abiertos de Toulouse Métropole, Bordeaux Métropole y Nantes Métropole a partir de su dirección. Sin cuenta ni clave de API. En otros lugares, escriba sus reglas abajo."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://data.toulouse-metropole.fr/explore/dataset/dechets-collecte-des-ordures-menageres/",
+          "label": {
+            "en": "Toulouse Métropole open data",
+            "fr": "Open data Toulouse Métropole",
+            "de": "Offene Daten Toulouse Métropole",
+            "es": "Datos abiertos Toulouse Métropole"
+          }
+        },
+        {
+          "url": "https://opendata.bordeaux-metropole.fr/explore/dataset/en_frcol_s/",
+          "label": {
+            "en": "Bordeaux Métropole open data",
+            "fr": "Open data Bordeaux Métropole",
+            "de": "Offene Daten Bordeaux Métropole",
+            "es": "Datos abiertos Bordeaux Métropole"
+          }
+        },
+        {
+          "url": "https://data.nantesmetropole.fr/explore/dataset/244400404_secteurs-collecte-nantes-metropole/",
+          "label": {
+            "en": "Nantes Métropole open data",
+            "fr": "Open data Nantes Métropole",
+            "de": "Offene Daten Nantes Métropole",
+            "es": "Datos abiertos Nantes Métropole"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "address",
+      "type": "string",
+      "label": {
+        "en": "Postal address",
+        "fr": "Adresse postale",
+        "de": "Postanschrift",
+        "es": "Dirección postal"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Number, street, postcode and town. Sent to the IGN geocoder, then to the portal of your metropolis as coordinates.",
+        "fr": "Numéro, rue, code postal et commune. Envoyée au géocodeur de l'IGN, puis au portail de votre métropole sous forme de coordonnées.",
+        "de": "Hausnummer, Straße, Postleitzahl und Ort. Wird an den IGN-Geocoder und dann als Koordinaten an das Portal Ihrer Metropole gesendet.",
+        "es": "Número, calle, código postal y municipio. Se envía al geocodificador del IGN y luego, como coordenadas, al portal de su metrópoli."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "placeholder": {
+        "en": "e.g. 1 place du Capitole 31000 Toulouse",
+        "fr": "ex. 1 place du Capitole 31000 Toulouse",
+        "de": "z. B. 1 place du Capitole 31000 Toulouse",
+        "es": "p. ej. 1 place du Capitole 31000 Toulouse"
+      },
       "required": false,
-      "default": "celsius",
+      "default": ""
+    },
+    {
+      "key": "source",
+      "type": "select",
+      "label": {
+        "en": "Schedule source",
+        "fr": "Source du calendrier",
+        "de": "Quelle des Kalenders",
+        "es": "Fuente del calendario"
+      },
+      "description": {
+        "en": "Automatic: the metropolis of the address. Manual rules: no network at all, only the rules typed below.",
+        "fr": "Automatique : la métropole de l'adresse. Règles manuelles : aucun accès réseau, seulement les règles saisies ci-dessous.",
+        "de": "Automatisch: die Metropole der Adresse. Manuelle Regeln: kein Netzwerk, nur die unten eingegebenen Regeln.",
+        "es": "Automática: la metrópoli de la dirección. Reglas manuales: sin red, solo las reglas escritas abajo."
+      },
+      "required": false,
+      "default": "auto",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic (from the address)",
+            "fr": "Automatique (selon l'adresse)",
+            "de": "Automatisch (nach Adresse)",
+            "es": "Automática (según la dirección)"
+          }
+        },
+        {
+          "value": "toulouse",
+          "label": {
+            "en": "Toulouse Métropole",
+            "fr": "Toulouse Métropole",
+            "de": "Toulouse Métropole",
+            "es": "Toulouse Métropole"
+          }
+        },
+        {
+          "value": "bordeaux",
+          "label": {
+            "en": "Bordeaux Métropole",
+            "fr": "Bordeaux Métropole",
+            "de": "Bordeaux Métropole",
+            "es": "Bordeaux Métropole"
+          }
+        },
+        {
+          "value": "nantes",
+          "label": {
+            "en": "Nantes Métropole",
+            "fr": "Nantes Métropole",
+            "de": "Nantes Métropole",
+            "es": "Nantes Métropole"
+          }
+        },
+        {
+          "value": "manual",
+          "label": {
+            "en": "Manual rules only",
+            "fr": "Règles manuelles uniquement",
+            "de": "Nur manuelle Regeln",
+            "es": "Solo reglas manuales"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "street_side",
+      "type": "select",
+      "label": {
+        "en": "Side of the street",
+        "fr": "Côté de la rue",
+        "de": "Straßenseite",
+        "es": "Lado de la calle"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Only when the rule differs on each side (Toulouse: \"Monday on one side; Thursday on the other\").",
+        "fr": "Seulement quand la règle diffère d'un côté à l'autre (Toulouse : « Lundi d'un côté de la voie ; Jeudi de l'autre »).",
+        "de": "Nur wenn die Regel je Seite verschieden ist (Toulouse: „Montag auf einer Seite; Donnerstag auf der anderen“).",
+        "es": "Solo cuando la regla cambia según el lado (Toulouse: «lunes en un lado; jueves en el otro»)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "first",
+      "options": [
+        {
+          "value": "first",
+          "label": {
+            "en": "First day of the rule",
+            "fr": "Premier jour de la règle",
+            "de": "Erster Tag der Regel",
+            "es": "Primer día de la regla"
+          }
+        },
+        {
+          "value": "second",
+          "label": {
+            "en": "Second day of the rule",
+            "fr": "Second jour de la règle",
+            "de": "Zweiter Tag der Regel",
+            "es": "Segundo día de la regla"
+          }
+        }
+      ]
+    },
+    {
+      "key": "rules",
+      "type": "section",
+      "label": {
+        "en": "Manual rules and corrections",
+        "fr": "Règles manuelles et corrections",
+        "de": "Manuelle Regeln und Korrekturen",
+        "es": "Reglas manuales y correcciones"
+      },
+      "description": {
+        "en": "A rule typed here replaces the one of the portal for its stream. Weekdays with an optional week parity (\"Monday\", \"Tuesday and Friday\", \"Wednesday odd week\") or dates (\"2026-12-08, 22/12/2026\"), in French, English, German or Spanish.",
+        "fr": "Une règle saisie ici remplace celle du portail pour sa collecte. Jours de la semaine avec parité de semaine facultative (« Lundi », « Mardi et vendredi », « Mercredi semaine impaire ») ou dates (« 2026-12-08, 22/12/2026 »).",
+        "de": "Eine hier eingegebene Regel ersetzt die des Portals. Wochentage mit optionaler Wochenparität („Montag“, „Dienstag und Freitag“, „Mittwoch ungerade Woche“) oder Daten („2026-12-08, 22/12/2026“), auf Französisch, Englisch, Deutsch oder Spanisch.",
+        "es": "Una regla escrita aquí sustituye a la del portal. Días de la semana con paridad opcional («lunes», «martes y viernes», «miércoles semana impar») o fechas («2026-12-08, 22/12/2026»), en francés, inglés, alemán o español."
+      }
+    },
+    {
+      "key": "household_rule",
+      "type": "string",
+      "label": {
+        "en": "Household waste",
+        "fr": "Ordures ménagères",
+        "de": "Restmüll",
+        "es": "Residuos domésticos"
+      },
+      "placeholder": {
+        "en": "e.g. Monday and Thursday",
+        "fr": "ex. Lundi et jeudi",
+        "de": "z. B. Montag und Donnerstag",
+        "es": "p. ej. lunes y jueves"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "recycling_rule",
+      "type": "string",
+      "label": {
+        "en": "Recycling (packaging, paper)",
+        "fr": "Emballages et papiers",
+        "de": "Wertstoffe (Verpackungen, Papier)",
+        "es": "Reciclaje (envases, papel)"
+      },
+      "placeholder": {
+        "en": "e.g. Wednesday even week",
+        "fr": "ex. Mercredi semaine paire",
+        "de": "z. B. Mittwoch gerade Woche",
+        "es": "p. ej. miércoles semana par"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "green_rule",
+      "type": "string",
+      "label": {
+        "en": "Green waste",
+        "fr": "Déchets verts",
+        "de": "Grünabfall",
+        "es": "Restos de poda"
+      },
+      "placeholder": {
+        "en": "e.g. 2026-03-16, 2026-04-13",
+        "fr": "ex. 16/03/2026, 13/04/2026",
+        "de": "z. B. 2026-03-16, 2026-04-13",
+        "es": "p. ej. 2026-03-16, 2026-04-13"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "glass_rule",
+      "type": "string",
+      "label": {
+        "en": "Glass",
+        "fr": "Verre",
+        "de": "Glas",
+        "es": "Vidrio"
+      },
+      "placeholder": {
+        "en": "e.g. Friday odd week",
+        "fr": "ex. Vendredi semaine impaire",
+        "de": "z. B. Freitag ungerade Woche",
+        "es": "p. ej. viernes semana impar"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "excluded_dates",
+      "type": "string",
+      "label": {
+        "en": "Days without collection",
+        "fr": "Jours sans collecte",
+        "de": "Tage ohne Abholung",
+        "es": "Días sin recogida"
+      },
+      "description": {
+        "en": "Dates announced without collection (strike, works), for every stream.",
+        "fr": "Dates annoncées sans collecte (grève, travaux), pour toutes les collectes.",
+        "de": "Angekündigte Tage ohne Abholung (Streik, Bauarbeiten), für alle Abfallarten.",
+        "es": "Fechas anunciadas sin recogida (huelga, obras), para todas las recogidas."
+      },
+      "placeholder": {
+        "en": "e.g. 2026-12-24, 2026-12-31",
+        "fr": "ex. 24/12/2026, 31/12/2026",
+        "de": "z. B. 2026-12-24, 2026-12-31",
+        "es": "p. ej. 2026-12-24, 2026-12-31"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "holidays",
+      "type": "select",
+      "label": {
+        "en": "Public holidays",
+        "fr": "Jours fériés",
+        "de": "Feiertage",
+        "es": "Días festivos"
+      },
+      "description": {
+        "en": "Public holidays skipped by the weekly rules. Check the calendar of your town: catch-up days are not published.",
+        "fr": "Jours fériés sautés par les règles hebdomadaires. Vérifiez le calendrier de votre commune : les rattrapages ne sont pas publiés.",
+        "de": "Feiertage, die die Wochenregeln überspringen. Prüfen Sie den Kalender Ihrer Gemeinde: Nachholtermine werden nicht veröffentlicht.",
+        "es": "Festivos que las reglas semanales omiten. Consulte el calendario de su municipio: las recuperaciones no se publican."
+      },
+      "required": false,
+      "default": "fixed",
+      "options": [
+        {
+          "value": "fixed",
+          "label": {
+            "en": "1 January, 1 May, 25 December",
+            "fr": "1er janvier, 1er mai, 25 décembre",
+            "de": "1. Januar, 1. Mai, 25. Dezember",
+            "es": "1 de enero, 1 de mayo, 25 de diciembre"
+          }
+        },
+        {
+          "value": "all",
+          "label": {
+            "en": "All French public holidays",
+            "fr": "Tous les jours fériés",
+            "de": "Alle französischen Feiertage",
+            "es": "Todos los festivos franceses"
+          }
+        },
+        {
+          "value": "none",
+          "label": {
+            "en": "None (collected on holidays)",
+            "fr": "Aucun (collecte les jours fériés)",
+            "de": "Keine (Abholung an Feiertagen)",
+            "es": "Ninguno (recogida en festivos)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "reminders",
+      "type": "section",
+      "label": {
+        "en": "Reminders and display",
+        "fr": "Rappels et affichage",
+        "de": "Erinnerungen und Anzeige",
+        "es": "Recordatorios y visualización"
+      },
+      "description": {
+        "en": "The hours of the \"Collection tomorrow\" and \"Collection today\" scene triggers, and the language of the texts sent to scenes.",
+        "fr": "Les heures des déclencheurs de scène « Collecte demain » et « Collecte aujourd'hui », et la langue des textes envoyés aux scènes.",
+        "de": "Die Uhrzeiten der Szenenauslöser „Abholung morgen“ und „Abholung heute“ und die Sprache der an Szenen gesendeten Texte.",
+        "es": "Las horas de los disparadores de escena «Recogida mañana» y «Recogida hoy», y el idioma de los textos enviados a las escenas."
+      }
+    },
+    {
+      "key": "reminder_hour",
+      "type": "number",
+      "label": {
+        "en": "Reminder on the eve (hour)",
+        "fr": "Rappel la veille (heure)",
+        "de": "Erinnerung am Vorabend (Uhr)",
+        "es": "Recordatorio la víspera (hora)"
+      },
+      "required": false,
+      "default": 19,
+      "min": 0,
+      "max": 23
+    },
+    {
+      "key": "morning_hour",
+      "type": "number",
+      "label": {
+        "en": "Reminder on the day (hour)",
+        "fr": "Rappel le jour même (heure)",
+        "de": "Erinnerung am Tag selbst (Uhr)",
+        "es": "Recordatorio el mismo día (hora)"
+      },
+      "required": false,
+      "default": 7,
+      "min": 0,
+      "max": 23
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of names and messages",
+        "fr": "Langue des noms et messages",
+        "de": "Sprache der Namen und Nachrichten",
+        "es": "Idioma de nombres y mensajes"
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
+        {
+          "value": "fr",
+          "label": { "en": "French", "fr": "Français", "de": "Französisch", "es": "Francés" }
+        },
+        {
+          "value": "en",
+          "label": { "en": "English", "fr": "Anglais", "de": "Englisch", "es": "Inglés" }
+        },
+        {
+          "value": "de",
+          "label": { "en": "German", "fr": "Allemand", "de": "Deutsch", "es": "Alemán" }
+        },
+        {
+          "value": "es",
+          "label": { "en": "Spanish", "fr": "Espagnol", "de": "Spanisch", "es": "Español" }
+        }
+      ]
+    },
+    {
+      "key": "refresh_hours",
+      "type": "number",
+      "label": {
+        "en": "Portal check interval (hours)",
+        "fr": "Vérification du portail (heures)",
+        "de": "Portalprüfung (Stunden)",
+        "es": "Comprobación del portal (horas)"
+      },
+      "description": {
+        "en": "How often the rules are read again from the portal. The dates themselves are computed locally.",
+        "fr": "Fréquence de relecture des règles sur le portail. Les dates sont calculées localement.",
+        "de": "Wie oft die Regeln erneut vom Portal gelesen werden. Die Termine werden lokal berechnet.",
+        "es": "Frecuencia con la que se vuelven a leer las reglas del portal. Las fechas se calculan localmente."
+      },
+      "required": false,
+      "default": 12,
+      "min": 1,
+      "max": 168
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "check_schedule",
+      "label": {
+        "en": "Check the schedule",
+        "fr": "Vérifier le calendrier",
+        "de": "Kalender prüfen",
+        "es": "Comprobar el calendario"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "collection_tomorrow",
+      "label": {
+        "en": "Collection tomorrow",
+        "fr": "Collecte demain",
+        "de": "Abholung morgen",
+        "es": "Recogida mañana"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "Fired on the eve of a collection, at the reminder hour of the configuration: one event per stream.",
+        "fr": "Déclenché la veille d'une collecte, à l'heure de rappel de la configuration : un événement par collecte.",
+        "de": "Am Vorabend einer Abholung zur eingestellten Uhrzeit ausgelöst: ein Ereignis pro Abfallart.",
+        "es": "Se dispara la víspera de una recogida, a la hora configurada: un evento por tipo de residuo."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
+          "key": "stream",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Streams",
+            "fr": "Collectes",
+            "de": "Abfallarten",
+            "es": "Tipos de residuo"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "household",
+              "label": {
+                "en": "Household waste",
+                "fr": "Ordures ménagères",
+                "de": "Restmüll",
+                "es": "Residuos domésticos"
+              }
+            },
+            {
+              "value": "recycling",
+              "label": {
+                "en": "Recycling",
+                "fr": "Emballages et papiers",
+                "de": "Wertstoffe",
+                "es": "Reciclaje"
+              }
+            },
+            {
+              "value": "green",
+              "label": {
+                "en": "Green waste",
+                "fr": "Déchets verts",
+                "de": "Grünabfall",
+                "es": "Restos de poda"
+              }
+            },
+            {
+              "value": "glass",
+              "label": { "en": "Glass", "fr": "Verre", "de": "Glas", "es": "Vidrio" }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "stream_label",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Stream",
+            "fr": "Collecte",
+            "de": "Abfallart",
+            "es": "Tipo de residuo"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Date (YYYY-MM-DD)",
+            "fr": "Date (AAAA-MM-JJ)",
+            "de": "Datum (JJJJ-MM-TT)",
+            "es": "Fecha (AAAA-MM-DD)"
+          }
+        },
+        {
+          "key": "all_streams",
+          "type": "string",
+          "label": {
+            "en": "All streams of the day",
+            "fr": "Toutes les collectes du jour",
+            "de": "Alle Abfallarten des Tages",
+            "es": "Todas las recogidas del día"
+          }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Ready-to-send message",
+            "fr": "Message prêt à envoyer",
+            "de": "Fertige Nachricht",
+            "es": "Mensaje listo para enviar"
+          }
+        }
+      ]
+    },
+    {
+      "key": "collection_today",
+      "label": {
+        "en": "Collection today",
+        "fr": "Collecte aujourd'hui",
+        "de": "Abholung heute",
+        "es": "Recogida hoy"
+      },
+      "description": {
+        "en": "Fired on the day of a collection, at the morning hour of the configuration: one event per stream.",
+        "fr": "Déclenché le jour d'une collecte, à l'heure du matin de la configuration : un événement par collecte.",
+        "de": "Am Abholtag zur eingestellten Morgenstunde ausgelöst: ein Ereignis pro Abfallart.",
+        "es": "Se dispara el día de una recogida, a la hora de la mañana configurada: un evento por tipo."
+      },
+      "fields": [
+        {
+          "key": "stream",
+          "type": "multi_select",
+          "label": {
+            "en": "Streams",
+            "fr": "Collectes",
+            "de": "Abfallarten",
+            "es": "Tipos de residuo"
+          },
+          "options": [
+            {
+              "value": "household",
+              "label": {
+                "en": "Household waste",
+                "fr": "Ordures ménagères",
+                "de": "Restmüll",
+                "es": "Residuos domésticos"
+              }
+            },
+            {
+              "value": "recycling",
+              "label": {
+                "en": "Recycling",
+                "fr": "Emballages et papiers",
+                "de": "Wertstoffe",
+                "es": "Reciclaje"
+              }
+            },
+            {
+              "value": "green",
+              "label": {
+                "en": "Green waste",
+                "fr": "Déchets verts",
+                "de": "Grünabfall",
+                "es": "Restos de poda"
+              }
+            },
+            {
+              "value": "glass",
+              "label": { "en": "Glass", "fr": "Verre", "de": "Glas", "es": "Vidrio" }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "stream_label",
+          "type": "string",
+          "label": {
+            "en": "Stream",
+            "fr": "Collecte",
+            "de": "Abfallart",
+            "es": "Tipo de residuo"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Date (YYYY-MM-DD)",
+            "fr": "Date (AAAA-MM-JJ)",
+            "de": "Datum (JJJJ-MM-TT)",
+            "es": "Fecha (AAAA-MM-DD)"
+          }
+        },
+        {
+          "key": "all_streams",
+          "type": "string",
+          "label": {
+            "en": "All streams of the day",
+            "fr": "Toutes les collectes du jour",
+            "de": "Alle Abfallarten des Tages",
+            "es": "Todas las recogidas del día"
+          }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Ready-to-send message",
+            "fr": "Message prêt à envoyer",
+            "de": "Fertige Nachricht",
+            "es": "Mensaje listo para enviar"
+          }
+        }
+      ]
+    },
+    {
+      "key": "schedule_changed",
+      "label": {
+        "en": "Collection rule changed",
+        "fr": "Règle de collecte modifiée",
+        "de": "Abholregel geändert",
+        "es": "Regla de recogida modificada"
+      },
+      "description": {
+        "en": "The portal of the metropolis publishes a new rule for your address (new round, new day).",
+        "fr": "Le portail de la métropole publie une nouvelle règle pour votre adresse (nouvelle tournée, nouveau jour).",
+        "de": "Das Portal der Metropole veröffentlicht eine neue Regel für Ihre Adresse (neue Tour, neuer Tag).",
+        "es": "El portal de la metrópoli publica una nueva regla para su dirección (nueva ruta, nuevo día)."
+      },
+      "fields": [
+        {
+          "key": "stream",
+          "type": "multi_select",
+          "label": {
+            "en": "Streams",
+            "fr": "Collectes",
+            "de": "Abfallarten",
+            "es": "Tipos de residuo"
+          },
+          "options": [
+            {
+              "value": "household",
+              "label": {
+                "en": "Household waste",
+                "fr": "Ordures ménagères",
+                "de": "Restmüll",
+                "es": "Residuos domésticos"
+              }
+            },
+            {
+              "value": "recycling",
+              "label": {
+                "en": "Recycling",
+                "fr": "Emballages et papiers",
+                "de": "Wertstoffe",
+                "es": "Reciclaje"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "stream_label",
+          "type": "string",
+          "label": {
+            "en": "Stream",
+            "fr": "Collecte",
+            "de": "Abfallart",
+            "es": "Tipo de residuo"
+          }
+        },
+        {
+          "key": "previous_rule",
+          "type": "string",
+          "label": {
+            "en": "Previous rule",
+            "fr": "Ancienne règle",
+            "de": "Bisherige Regel",
+            "es": "Regla anterior"
+          }
+        },
+        {
+          "key": "new_rule",
+          "type": "string",
+          "label": {
+            "en": "New rule",
+            "fr": "Nouvelle règle",
+            "de": "Neue Regel",
+            "es": "Nueva regla"
+          }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Ready-to-send message",
+            "fr": "Message prêt à envoyer",
+            "de": "Fertige Nachricht",
+            "es": "Mensaje listo para enviar"
+          }
+        }
+      ]
+    },
+    {
+      "key": "schedule_unavailable",
+      "label": {
+        "en": "Schedule unavailable",
+        "fr": "Calendrier indisponible",
+        "de": "Kalender nicht verfügbar",
+        "es": "Calendario no disponible"
+      },
+      "description": {
+        "en": "The schedule can no longer be read: address not found or not covered, portal unreachable.",
+        "fr": "Le calendrier ne peut plus être lu : adresse introuvable ou non couverte, portail injoignable.",
+        "de": "Der Kalender kann nicht mehr gelesen werden: Adresse nicht gefunden oder nicht abgedeckt, Portal nicht erreichbar.",
+        "es": "El calendario ya no se puede leer: dirección no encontrada o no cubierta, portal inaccesible."
+      },
+      "fields": [
+        {
+          "key": "reason",
+          "type": "multi_select",
+          "label": {
+            "en": "Reasons",
+            "fr": "Causes",
+            "de": "Ursachen",
+            "es": "Causas"
+          },
+          "options": [
+            {
+              "value": "address_not_found",
+              "label": {
+                "en": "Address not found",
+                "fr": "Adresse introuvable",
+                "de": "Adresse nicht gefunden",
+                "es": "Dirección no encontrada"
+              }
+            },
+            {
+              "value": "not_covered",
+              "label": {
+                "en": "Address not covered",
+                "fr": "Adresse non couverte",
+                "de": "Adresse nicht abgedeckt",
+                "es": "Dirección no cubierta"
+              }
+            },
+            {
+              "value": "source_error",
+              "label": {
+                "en": "Portal unreachable",
+                "fr": "Portail injoignable",
+                "de": "Portal nicht erreichbar",
+                "es": "Portal inaccesible"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Explanation",
+            "fr": "Explication",
+            "de": "Erklärung",
+            "es": "Explicación"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "get_next_collection",
+      "label": {
+        "en": "Get the next collection",
+        "fr": "Lire la prochaine collecte",
+        "de": "Nächste Abholung abrufen",
+        "es": "Obtener la próxima recogida"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "The date of the next collection, of one stream or of any, for the conditions and messages of the scene.",
+        "fr": "La date de la prochaine collecte, d'un type ou de tous, pour les conditions et messages de la scène.",
+        "de": "Das Datum der nächsten Abholung, einer Abfallart oder aller, für Bedingungen und Nachrichten der Szene.",
+        "es": "La fecha de la próxima recogida, de un tipo o de cualquiera, para las condiciones y mensajes de la escena."
+      },
+      "timeout_seconds": 10,
       "fields": [
         {
-          "key": "device",
+          "key": "stream",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Stream",
+            "fr": "Collecte",
+            "de": "Abfallart",
+            "es": "Tipo de residuo"
+          },
+          "required": false,
+          "default": "any",
+          "options": [
+            {
+              "value": "any",
+              "label": {
+                "en": "Any stream",
+                "fr": "Toutes les collectes",
+                "de": "Jede Abfallart",
+                "es": "Cualquier tipo"
+              }
+            },
+            {
+              "value": "household",
+              "label": {
+                "en": "Household waste",
+                "fr": "Ordures ménagères",
+                "de": "Restmüll",
+                "es": "Residuos domésticos"
+              }
+            },
+            {
+              "value": "recycling",
+              "label": {
+                "en": "Recycling",
+                "fr": "Emballages et papiers",
+                "de": "Wertstoffe",
+                "es": "Reciclaje"
+              }
+            },
+            {
+              "value": "green",
+              "label": {
+                "en": "Green waste",
+                "fr": "Déchets verts",
+                "de": "Grünabfall",
+                "es": "Restos de poda"
+              }
+            },
+            {
+              "value": "glass",
+              "label": { "en": "Glass", "fr": "Verre", "de": "Glas", "es": "Vidrio" }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "found",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "A collection is scheduled",
+            "fr": "Une collecte est prévue",
+            "de": "Eine Abholung ist geplant",
+            "es": "Hay una recogida prevista"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Date (YYYY-MM-DD)",
+            "fr": "Date (AAAA-MM-JJ)",
+            "de": "Datum (JJJJ-MM-TT)",
+            "es": "Fecha (AAAA-MM-DD)"
+          }
+        },
+        {
+          "key": "days_until",
+          "type": "number",
+          "label": {
+            "en": "Days until the collection",
+            "fr": "Jours avant la collecte",
+            "de": "Tage bis zur Abholung",
+            "es": "Días hasta la recogida"
+          }
+        },
+        {
+          "key": "streams",
+          "type": "string",
+          "label": {
+            "en": "Streams collected",
+            "fr": "Collectes du jour",
+            "de": "Abgeholte Abfallarten",
+            "es": "Tipos recogidos"
+          }
+        },
+        {
+          "key": "is_today",
+          "type": "boolean",
+          "label": {
+            "en": "Collection today",
+            "fr": "Collecte aujourd'hui",
+            "de": "Abholung heute",
+            "es": "Recogida hoy"
+          }
+        },
+        {
+          "key": "is_tomorrow",
+          "type": "boolean",
+          "label": {
+            "en": "Collection tomorrow",
+            "fr": "Collecte demain",
+            "de": "Abholung morgen",
+            "es": "Recogida mañana"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_schedule",
+      "label": {
+        "en": "Refresh the schedule",
+        "fr": "Actualiser le calendrier",
+        "de": "Kalender aktualisieren",
+        "es": "Actualizar el calendario"
+      },
+      "description": {
+        "en": "Read the rules again from the portal of the metropolis now.",
+        "fr": "Relit maintenant les règles sur le portail de la métropole.",
+        "de": "Liest die Regeln jetzt erneut vom Portal der Metropole.",
+        "es": "Vuelve a leer ahora las reglas en el portal de la metrópoli."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "success",
+          "type": "boolean",
+          "label": {
+            "en": "Refresh succeeded",
+            "fr": "Actualisation réussie",
+            "de": "Aktualisierung erfolgreich",
+            "es": "Actualización correcta"
+          }
+        },
+        {
+          "key": "next_date",
+          "type": "string",
+          "label": {
+            "en": "Next collection date",
+            "fr": "Date de la prochaine collecte",
+            "de": "Nächster Abholtermin",
+            "es": "Fecha de la próxima recogida"
+          }
+        },
+        {
+          "key": "next_streams",
+          "type": "string",
+          "label": {
+            "en": "Streams of the next collection",
+            "fr": "Collectes du prochain passage",
+            "de": "Abfallarten der nächsten Abholung",
+            "es": "Tipos de la próxima recogida"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "next_collections",
+      "label": {
+        "en": "Next collections",
+        "fr": "Prochaines collectes",
+        "de": "Nächste Abholungen",
+        "es": "Próximas recogidas"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "The next collection, the coming ones and the source of the schedule.",
+        "fr": "La prochaine collecte, les suivantes et la source du calendrier.",
+        "de": "Die nächste Abholung, die folgenden und die Quelle des Kalenders.",
+        "es": "La próxima recogida, las siguientes y la fuente del calendario."
+      },
+      "icon": "trash-2",
+      "action_timeout_seconds": 60
     }
   ]
 }

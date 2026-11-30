@@ -1,41 +1,61 @@
 // -----------------------------------------------------------------------------
 // Scene actions (SDK v0.14+, Gladys 5.1+).
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
+// Declared in the manifest `scene_actions` field and handled here, keyed by
+// the same `key`; src/app.js registers every entry with
+// `gladys.onSceneAction(key, ...)`. Each handler receives the integration
+// context (src/app.js) and the RESOLVED fields, and returns the declared
+// `outputs` (scalars only).
 //
 // Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
+// src/app.js (reminders, schedule changes, unavailable schedule).
 //
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// No loops: an action never fires a scene event, even when the refresh it runs
+// finds a changed rule (`fireEvents: false`).
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { STREAMS } from './config.js';
+import { streamList } from './i18n.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+/**
+ * The next collection: of one stream, or of any stream (`'any'`) with every
+ * stream collected that day. Null when nothing is scheduled.
+ */
+export function findNextCollection(ctx, stream = 'any') {
+  const today = ctx.today();
+  if (STREAMS.includes(stream)) {
+    const next = ctx.service.nextByStream(ctx.config, today)[stream];
+    return next ? { ...next, streams: [stream] } : null;
+  }
+  return ctx.service.upcoming(ctx.config, today, 400)[0] ?? null;
+}
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  // Read the rules again from the portal now (after a known change of tour).
+  async refresh_schedule(ctx) {
+    logger.info('Scene action refresh_schedule');
+    const result = await ctx.refresh({ fireEvents: false });
+    const next = findNextCollection(ctx);
+    return {
+      success: result.ok,
+      next_date: next?.date ?? '',
+      next_streams: next ? streamList(next.streams, ctx.config.language) : '',
+    };
+  },
+
+  // The next collection, for the conditions and messages of a scene.
+  async get_next_collection(ctx, fields) {
+    const next = findNextCollection(ctx, fields.stream ?? 'any');
+    return {
+      found: next !== null,
+      date: next?.date ?? '',
+      days_until: next?.days_until ?? -1,
+      streams: next ? streamList(next.streams, ctx.config.language) : '',
+      is_today: next?.days_until === 0,
+      is_tomorrow: next?.days_until === 1,
+    };
   },
 };
