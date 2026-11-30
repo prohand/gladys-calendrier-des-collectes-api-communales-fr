@@ -1,6 +1,6 @@
 {
   "name": "gladys-calendrier-des-collectes-api-communales-fr",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Gladys Assistant integration: waste collection days of the Toulouse, Bordeaux and Nantes metropolises (open data), with reminders.",
   "type": "module",
