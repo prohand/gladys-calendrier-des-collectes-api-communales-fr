@@ -26,6 +26,7 @@ import {
   streamList,
 } from './i18n.js';
 import { TIME_ZONE } from './schedule.js';
+import { dateFormatter } from './dateFormatter.js';
 
 const logger = createLogger({ name: 'widgets' });
 
@@ -76,7 +77,7 @@ function urgencyColor(daysUntil) {
 }
 
 function formatTime(ms, language) {
-  return new Intl.DateTimeFormat(language, {
+  return dateFormatter(language, {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',

@@ -6,6 +6,8 @@
 // plain string, written in the language chosen in the configuration.
 // -----------------------------------------------------------------------------
 
+import { dateFormatter } from './dateFormatter.js';
+
 export const LANGUAGES = ['en', 'fr', 'de', 'es'];
 
 export const DEFAULT_LANGUAGE = 'fr';
@@ -114,7 +116,7 @@ export function relativeDay(days, language) {
 /** A calendar date ('YYYY-MM-DD') written out: "Tuesday 1 December". */
 export function formatDate(iso, language) {
   const locale = LANGUAGES.includes(language) ? language : 'en';
-  return new Intl.DateTimeFormat(locale, {
+  return dateFormatter(locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
