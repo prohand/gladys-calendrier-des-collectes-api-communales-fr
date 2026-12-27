@@ -13,6 +13,8 @@
 // (parisNow), the time zone of every supported metropolis.
 // -----------------------------------------------------------------------------
 
+import { dateFormatter } from './dateFormatter.js';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const TIME_ZONE = 'Europe/Paris';
@@ -93,7 +95,7 @@ export function isoWeek(iso) {
  */
 export function parisNow(now = new Date()) {
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', {
+    dateFormatter('en-CA', {
       timeZone: TIME_ZONE,
       year: 'numeric',
       month: '2-digit',
